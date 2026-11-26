@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anggaran Keluarga Harmoni — Anggaran Rumah Tangga</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">🏠</span>
+    <div>
+      <h1>Anggaran Keluarga Harmoni</h1>
+      <p>Anggaran rumah tangga keluarga empat orang &middot; contoh rumah tangga, semua angka dalam rupiah</p>
+    </div>
+  </div>
+  <nav class="mainnav" aria-label="Navigasi utama">
+    <a href="#beranda" data-section="beranda" class="active">Beranda</a>
+    <a href="#pemasukan" data-section="pemasukan">Pemasukan</a>
+    <a href="#pengeluaran" data-section="pengeluaran">Pengeluaran</a>
+    <a href="#tabungan" data-section="tabungan">Tabungan &amp; Tujuan</a>
+    <a href="#tagihan" data-section="tagihan">Tagihan</a>
+    <a href="#laporan" data-section="laporan">Laporan</a>
+  </nav>
+  <div class="month-picker">
+    <label for="monthSelect">Bulan</label>
+    <select id="monthSelect"></select>
+  </div>
+</header>
+
+<main>
+  <!-- BERANDA -->
+  <section id="beranda" class="page">
+    <h2>Ringkasan bulan <span id="monthLabel">November 2026</span></h2>
+    <p class="intro">Keluarga Harmoni: ayah, ibu, dan dua anak. Pemasukan dari dua gaji dan satu usaha sampingan. Ringkasan ini berubah saat Anda memilih bulan lain di atas.</p>
+    <div class="cards">
+      <div class="card income"><span class="card-label">Total Pemasukan</span><strong id="sumIncome">Rp 0</strong><span class="card-note" id="sumIncomeNote"></span></div>
+      <div class="card spend"><span class="card-label">Total Pengeluaran</span><strong id="sumSpend">Rp 0</strong><span class="card-note" id="sumSpendNote"></span></div>
+      <div class="card save"><span class="card-label">Ditabung bulan ini</span><strong id="sumSave">Rp 0</strong><span class="card-note" id="saveRate"></span></div>
+      <div class="card balance"><span class="card-label">Sisa / Saldo akhir</span><strong id="sumBalance">Rp 0</strong><span class="card-note">Pemasukan &minus; pengeluaran</span></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Pengeluaran per kategori</h3>
+        <canvas id="donutChart" width="520" height="340" aria-label="Diagram pengeluaran per kategori"></canvas>
+        <ul id="donutLegend" class="legend"></ul>
+      </div>
+      <div class="panel">
+        <h3>Pemasukan vs pengeluaran &mdash; 6 bulan terakhir</h3>
+        <canvas id="trendChart" width="520" height="340" aria-label="Grafik pemasukan dan pengeluaran enam bulan"></canvas>
+        <p class="hint">Batang hijau = pemasukan, batang merah muda = pengeluaran. Nilai dalam jutaan rupiah.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Kemajuan tujuan tabungan</h3>
+      <canvas id="goalChart" width="1040" height="300" aria-label="Grafik kemajuan tujuan tabungan"></canvas>
+    </div>
+    <div class="panel">
+      <h3>Tagihan yang segera jatuh tempo</h3>
+      <ul id="upcomingBills" class="bill-list"></ul>
+      <p><a href="#tagihan" data-section="tagihan" class="linklike">Lihat semua tagihan &rarr;</a></p>
+    </div>
+  </section>
+
+  <!-- PEMASUKAN -->
+  <section id="pemasukan" class="page" hidden>
+    <h2>Pemasukan bulan <span class="monthLabelInline">November 2026</span></h2>
+    <p class="intro">Tiga sumber pemasukan tetap keluarga ini. Jumlahnya sedikit naik tiap bulan karena usaha sampingan yang tumbuh.</p>
+    <div class="cards">
+      <div class="card income"><span class="card-label">Total pemasukan</span><strong id="incTotal">Rp 0</strong></div>
+      <div class="card"><span class="card-label">Rata-rata 6 bulan</span><strong id="incAvg">Rp 0</strong></div>
+      <div class="card"><span class="card-label">Sumber terbesar</span><strong>Gaji ayah</strong><span class="card-note">± 64% dari total</span></div>
+    </div>
+    <div class="panel">
+      <h3>Rincian sumber pemasukan</h3>
+      <table id="incomeTable">
+        <thead><tr><th>Sumber</th><th>Keterangan</th><th class="num">Jumlah</th><th class="num">Bagian</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Tren pemasukan 6 bulan</h3>
+      <canvas id="incomeTrend" width="1040" height="300" aria-label="Grafik tren pemasukan enam bulan"></canvas>
+    </div>
+  </section>
+
+  <!-- PENGELUARAN -->
+  <section id="pengeluaran" class="page" hidden>
+    <h2>Pengeluaran bulan <span class="monthLabelInline">November 2026</span></h2>
+    <div class="toolbar">
+      <label>Filter kategori
+        <select id="catFilter">
+          <option value="Semua">Semua kategori</option>
+        </select>
+      </label>
+      <div class="toggle" role="group" aria-label="Tampilan anggaran">
+        <button id="toggleActual" class="toggle-btn active" type="button">Aktual</button>
+        <button id="toggleBudget" class="toggle-btn" type="button">Anggaran vs Aktual</button>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card spend"><span class="card-label">Total pengeluaran</span><strong id="expTotal">Rp 0</strong></div>
+      <div class="card"><span class="card-label">Anggaran bulan ini</span><strong id="expBudget">Rp 0</strong></div>
+      <div class="card save"><span class="card-label">Selisih anggaran</span><strong id="expDiff">Rp 0</strong><span class="card-note" id="expDiffNote"></span></div>
+    </div>
+    <div class="panel" id="budgetPanel" hidden>
+      <h3>Anggaran vs aktual per kategori</h3>
+      <table id="budgetTable">
+        <thead><tr><th>Kategori</th><th class="num">Anggaran</th><th class="num">Aktual</th><th class="num">Selisih</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Daftar pengeluaran</h3>
+      <p class="hint">Klik judul kolom untuk mengurutkan. Tambahkan pengeluaran baru lewat formulir di bawah — total, grafik, dan anggaran ikut berubah.</p>
+      <table id="expenseTable">
+        <thead><tr>
+          <th data-sort="date">Tanggal ↕</th>
+          <th data-sort="desc">Keterangan ↕</th>
+          <th data-sort="cat">Kategori ↕</th>
+          <th data-sort="amount" class="num">Jumlah ↕</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="expCount" class="hint"></p>
+    </div>
+    <div class="panel">
+      <h3>Tambah pengeluaran</h3>
+      <form id="addExpenseForm">
+        <label>Tanggal <input type="date" id="fDate" required></label>
+        <label>Keterangan <input type="text" id="fDesc" placeholder="cth. Belanja mingguan pasar" required></label>
+        <label>Kategori
+          <select id="fCat"></select>
+        </label>
+        <label>Jumlah (Rp) <input type="number" id="fAmount" min="1000" step="1000" placeholder="150000" required></label>
+        <button type="submit">Tambah pengeluaran</button>
+      </form>
+      <p id="formMsg" class="hint" role="status"></p>
+    </div>
+  </section>
+
+  <!-- TABUNGAN -->
+  <section id="tabungan" class="page" hidden>
+    <h2>Tabungan &amp; Tujuan</h2>
+    <p class="intro">Setiap bulan, sisa pemasukan setelah pengeluaran dibagi ke empat tujuan. Total tabungan keluarga saat ini <strong id="savedTotal">Rp 0</strong> dari target gabungan <strong>Rp 192.000.000</strong>.</p>
+    <div class="cards">
+      <div class="card save"><span class="card-label">Ditabung bulan ini</span><strong id="goalMonthSave">Rp 0</strong></div>
+      <div class="card"><span class="card-label">Total terkumpul</span><strong id="goalSaved">Rp 0</strong></div>
+      <div class="card"><span class="card-label">Kemajuan gabungan</span><strong id="goalPct">0%</strong></div>
+    </div>
+    <div class="panel">
+      <h3>Kemajuan tiap tujuan</h3>
+      <canvas id="goalChart2" width="1040" height="300" aria-label="Grafik kemajuan tiap tujuan tabungan"></canvas>
+      <table id="goalTable">
+        <thead><tr><th>Tujuan</th><th class="num">Target</th><th class="num">Terkumpul</th><th class="num">Sisa</th><th class="num">Kemajuan</th><th class="num">Alokasi / bulan</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Aturan tabungan keluarga</h3>
+      <ul class="rules">
+        <li>Tabungan dipisah di awal bulan, sebelum belanja hiburan.</li>
+        <li>Dana darurat tidak dipakai kecuali keadaan darurat sungguhan.</li>
+        <li>Kalau pengeluaran melebihi anggaran, alokasi liburan yang dipotong duluan.</li>
+        <li>Setiap kenaikan gaji, setengahnya langsung masuk ke dana pendidikan anak.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TAGIHAN -->
+  <section id="tagihan" class="page" hidden>
+    <h2>Tagihan bulan <span class="monthLabelInline">November 2026</span></h2>
+    <p class="intro">Tagihan rutin yang jatuh tempo setiap bulan. Tandai lunas setelah dibayar — status dan total yang belum dibayar ikut berubah.</p>
+    <div class="cards">
+      <div class="card"><span class="card-label">Total tagihan bulan ini</span><strong id="billTotal">Rp 0</strong></div>
+      <div class="card spend"><span class="card-label">Belum dibayar</span><strong id="billUnpaid">Rp 0</strong></div>
+      <div class="card save"><span class="card-label">Sudah lunas</span><strong id="billPaid">Rp 0</strong></div>
+    </div>
+    <div class="panel">
+      <h3>Daftar tagihan</h3>
+      <table id="billTable">
+        <thead><tr><th>Tagihan</th><th>Jatuh tempo</th><th class="num">Jumlah</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- LAPORAN -->
+  <section id="laporan" class="page" hidden>
+    <h2>Laporan 6 bulan terakhir</h2>
+    <p class="intro">Ringkasan Juni – November 2026. Keluarga ini menabung rata-rata <strong id="repSaveRate">0%</strong> dari pemasukan, dengan kategori terbesar <strong>Makanan</strong>.</p>
+    <div class="panel">
+      <h3>Pemasukan vs pengeluaran per bulan</h3>
+      <canvas id="reportChart" width="1040" height="320" aria-label="Grafik laporan pemasukan dan pengeluaran"></canvas>
+    </div>
+    <div class="panel">
+      <h3>Tabel bulanan</h3>
+      <table id="reportTable">
+        <thead><tr><th>Bulan</th><th class="num">Pemasukan</th><th class="num">Pengeluaran</th><th class="num">Ditabung</th><th class="num">Tingkat tabungan</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Kesimpulan</h3>
+      <ul class="rules" id="reportNotes"></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Anggaran Keluarga Harmoni — situs contoh anggaran rumah tangga. Semua angka adalah contoh untuk satu keluarga empat orang, bukan data nyata. Situs ini berjalan sepenuhnya offline dari file statis, tanpa permintaan jaringan.</p>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>
